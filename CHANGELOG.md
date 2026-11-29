@@ -10,7 +10,7 @@ notes of its GitHub release, which HACS shows when offering the update.
 ### Added
 
 - Hot-water standby temperature: shows and sets the standby temperature of the
-  manual hot-water schedule (the app's *Standby-temperatuur*), 10–40 °C.
+  manual hot-water schedule (the app's *Standby-temperatuur*), 10–60 °C.
   Available only in Manual schedule mode.
 
 ## [0.2.2] - 2026-11-25
