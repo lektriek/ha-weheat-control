@@ -246,3 +246,54 @@ async def test_overview_comfort_code_is_parsed_and_only_fetched_in_intelligence(
             listing.reset_mock()
             await current._async_update_data()
             listing.assert_not_awaited()
+
+
+def standby_settings(level: int = 10):
+    # The app's manual schedule ("Handmatig schema") shows this as "Standby-temperatuur".
+    return {**settings(), "dhwScheduleEnabled": 2, "dhwScheduleSafetyTemperature": level}
+
+
+async def test_standby_temperature_of_the_manual_schedule():
+    from custom_components.weheat_control.number import DhwStandbyTemperature
+
+    current = coordinator(standby_settings(10))
+    entity = DhwStandbyTemperature(current)
+    assert entity.unique_id == "installation-1_dhw_standby_temperature"
+    assert entity.available
+    assert entity.native_value == 10
+    await entity.async_set_native_value(25)
+    current.async_write.assert_awaited_once_with({"DhwScheduleSafetyTemperature": 25})
+    assert entity.native_value == 10  # no optimistic state
+    with pytest.raises(WeheatError):
+        await entity.async_set_native_value(25.5)
+
+    for level in (10, 25, 40):
+        validate_write({"DhwScheduleSafetyTemperature": level}, current.data)
+    for level in (9, 41, 25.0, True, "25"):
+        with pytest.raises(WeheatError):
+            validate_write({"DhwScheduleSafetyTemperature": level}, current.data)
+    # Never together with a comfort code or another setting in this mode.
+    with pytest.raises(WeheatError):
+        validate_write({"DhwScheduleSafetyTemperature": 10}, current.data, {"DhwComfortPreference": 5})
+    with pytest.raises(WeheatError):
+        validate_write({"DhwScheduleSafetyTemperature": 10, "DhwTargetTemperature": 50}, current.data)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"dhwScheduleEnabled": 0},
+        {"dhwScheduleEnabled": 3},
+        {"dhwScheduleEnabled": True},
+        {"dhwAvailable": 0},
+        {"dhwScheduleSafetyTemperature": None},
+        {"dhwScheduleSafetyTemperature": 10.0},
+    ],
+)
+def test_standby_temperature_only_in_manual_schedule_mode(changes):
+    from custom_components.weheat_control.number import DhwStandbyTemperature
+
+    data = {**standby_settings(), **changes}
+    assert not DhwStandbyTemperature(coordinator(data)).available
+    with pytest.raises(WeheatError):
+        validate_write({"DhwScheduleSafetyTemperature": 10}, data)

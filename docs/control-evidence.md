@@ -94,8 +94,14 @@ a real request has been submitted and read back. The 40–60 °C write range
 reuses the fixed-target app range; the app's own schedule bounds are unknown, so
 readback values up to 80 °C are displayed, and may be re-sent unchanged, but
 cannot be newly written. Enabling requires all seven arrays and at least one
-period. The schedule action never writes the safety temperature; only the
-Intelligence comfort select does.
+period. The schedule action never writes the safety temperature. In manual
+schedule mode the app shows it as *Standby-temperatuur*; the **Hot-water
+standby temperature** number writes `DhwScheduleSafetyTemperature` alone,
+without properties, only while mode 2 is read back, and verifies the readback.
+A write of that key alone was accepted and read back in Intelligence mode (see
+below); acceptance in manual mode is inferred from that. The app's bounds are
+unknown: the write range 10–40 °C spans the values the app was seen to set. In
+Intelligence mode only the comfort select writes it, with the comfort code.
 
 The **Hot-water mode** select mirrors the app's three choices (0 fixed,
 2 manual schedule, 3 Intelligence). Its Intelligence option uses the traced

@@ -214,7 +214,8 @@ async def test_curve_entities_appear_when_official_app_changes_to_supported_meth
     entry.runtime_data = current
     add = Mock()
     await setup_numbers(Mock(), entry, add)
-    assert len(add.call_args_list) == 1  # DHW number only under Smart OpenTherm.
+    assert len(add.call_args_list) == 1  # DHW numbers only under Smart OpenTherm.
+    assert len(add.call_args_list[0].args[0]) == 2
     listener = current.async_add_listener.call_args.args[0]
     data["controlMethod"] = 1
     listener()
