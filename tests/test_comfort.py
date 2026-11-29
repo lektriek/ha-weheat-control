@@ -267,9 +267,9 @@ async def test_standby_temperature_of_the_manual_schedule():
     with pytest.raises(WeheatError):
         await entity.async_set_native_value(25.5)
 
-    for level in (10, 25, 40):
+    for level in (10, 25, 40, 60):
         validate_write({"DhwScheduleSafetyTemperature": level}, current.data)
-    for level in (9, 41, 25.0, True, "25"):
+    for level in (9, 61, 25.0, True, "25"):
         with pytest.raises(WeheatError):
             validate_write({"DhwScheduleSafetyTemperature": level}, current.data)
     # Never together with a comfort code or another setting in this mode.

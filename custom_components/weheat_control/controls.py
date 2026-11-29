@@ -47,9 +47,9 @@ DHW_SCHEDULE_SLOTS = 96
 DHW_SCHEDULE_SLOT_MINUTES = 15
 DHW_SCHEDULE_MIN_TEMPERATURE = 40
 # Standby (safety) temperature of the manual schedule, applied outside its periods.
-# The app's own bounds are unknown: 10 and 40 °C are the values it was seen to set.
+# Range as offered by the app (owner-confirmed): 10–60 °C.
 DHW_STANDBY_MIN_TEMPERATURE = 10
-DHW_STANDBY_MAX_TEMPERATURE = 40
+DHW_STANDBY_MAX_TEMPERATURE = 60
 DHW_SCHEDULE_MAX_TEMPERATURE = 60
 # Readback may contain app-set values outside the write range; display them, never invent them.
 _DHW_SCHEDULE_READ_MAX = 160
