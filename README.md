@@ -123,6 +123,7 @@ complete the reauthentication flow offered by Home Assistant.
 | Hot-water target temperature | 40–60 °C, in 1 °C steps, when DHW is available and uses fixed-setpoint mode |
 | Hot-water mode | The app's three choices: Fixed temperature, Manual schedule, Weheat Intelligence. Follows readback; Manual schedule requires at least one period |
 | Hot-water schedule per weekday | Seven readback sensors, e.g. `11:00–16:00 50 °C`, with the periods as attributes |
+| Hot-water standby temperature | The manual schedule's standby temperature (app: *Standby-temperatuur*), applied outside its periods. 10–40 °C, in 1 °C steps; available only in Manual schedule mode |
 | Action `weheat_control.set_dhw_schedule` | Replace the periods of one or more weekdays (quarter hours, 40–60 °C in 0.5 °C steps); always submits the complete week; does not change the hot-water mode |
 | Hot-water Intelligence comfort | Normal or Eco, as in the app (safety temperature 40 or 10 °C plus the app's comfort code); available only in Intelligence mode |
 | Heating-curve points | 18–60 °C, in 1 °C steps, for Heating curve and On/off thermostat control methods |
@@ -143,7 +144,8 @@ when a supported control method is detected.
 
 The Weheat app's manual hot-water schedule stores 96 quarter-hour slots per
 weekday. Each slot holds a target temperature, or none; outside the scheduled
-periods only the (installer) safety temperature applies. Edit it with the
+periods only the standby temperature applies (the app's *Standby-temperatuur*;
+the **Hot-water standby temperature** number in Manual schedule mode). Edit the periods with the
 **Set hot-water schedule** action, for example:
 
 ```yaml

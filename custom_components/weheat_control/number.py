@@ -1,4 +1,4 @@
-"""DHW target and capability-gated heating-curve points."""
+"""DHW target, manual-schedule standby temperature and heating-curve points."""
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.const import UnitOfTemperature
@@ -7,7 +7,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import WeheatConfigEntry
 from .api import Settings, WeheatError
-from .controls import curve_available, curve_point, dhw_target_available
+from .controls import (
+    DHW_STANDBY_MAX_TEMPERATURE,
+    DHW_STANDBY_MIN_TEMPERATURE,
+    curve_available,
+    curve_point,
+    dhw_standby_available,
+    dhw_target_available,
+)
 from .coordinator import WeheatCoordinator
 from .entity import WeheatEntity
 
@@ -16,7 +23,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: WeheatConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[NumberEntity] = [DhwTarget(coordinator)]
+    entities: list[NumberEntity] = [DhwTarget(coordinator), DhwStandbyTemperature(coordinator)]
     async_add_entities(entities)
     registered: set[int] = set()
 
@@ -58,6 +65,36 @@ class DhwTarget(WeheatEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self.coordinator.async_write({"DhwTargetTemperature": value})
+
+
+class DhwStandbyTemperature(WeheatEntity, NumberEntity):
+    """The app's "Standby-temperatuur" of the manual hot-water schedule."""
+
+    _attr_name = "Hot-water standby temperature"
+    _attr_icon = "mdi:water-thermometer-outline"
+    _attr_device_class = NumberDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_native_min_value = DHW_STANDBY_MIN_TEMPERATURE
+    _attr_native_max_value = DHW_STANDBY_MAX_TEMPERATURE
+    _attr_native_step = 1
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator: WeheatCoordinator) -> None:
+        super().__init__(coordinator, "dhw_standby_temperature")
+
+    @property
+    def available(self) -> bool:
+        return super().available and dhw_standby_available(self.coordinator.data)
+
+    @property
+    def native_value(self) -> float | None:
+        value = self.coordinator.data.get("dhwScheduleSafetyTemperature")
+        return float(value) if type(value) is int else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        if value != int(value):
+            raise WeheatError("The standby temperature must be a whole degree")
+        await self.coordinator.async_write({"DhwScheduleSafetyTemperature": int(value)})
 
 
 class HeatingCurvePoint(WeheatEntity, NumberEntity):

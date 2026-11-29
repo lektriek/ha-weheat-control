@@ -46,6 +46,10 @@ DHW_MODES = {"Fixed temperature": 0, "Manual schedule": 2, "Weheat Intelligence"
 DHW_SCHEDULE_SLOTS = 96
 DHW_SCHEDULE_SLOT_MINUTES = 15
 DHW_SCHEDULE_MIN_TEMPERATURE = 40
+# Standby (safety) temperature of the manual schedule, applied outside its periods.
+# The app's own bounds are unknown: 10 and 40 °C are the values it was seen to set.
+DHW_STANDBY_MIN_TEMPERATURE = 10
+DHW_STANDBY_MAX_TEMPERATURE = 40
 DHW_SCHEDULE_MAX_TEMPERATURE = 60
 # Readback may contain app-set values outside the write range; display them, never invent them.
 _DHW_SCHEDULE_READ_MAX = 160
@@ -100,6 +104,17 @@ def dhw_comfort_option(current: Settings) -> str | None:
         return next((name for name, value in DHW_COMFORT_CODES.items() if type(code) is int and value == code), None)
     level = current["dhwScheduleSafetyTemperature"]
     return next((name for name, value in DHW_COMFORT_LEVELS.items() if value == level), None)
+
+
+def dhw_standby_available(current: Settings) -> bool:
+    """Manual-schedule mode with a reported standby (safety) temperature."""
+    return (
+        type(current.get("dhwAvailable")) is int
+        and current.get("dhwAvailable") == 1
+        and type(current.get("dhwScheduleEnabled")) is int
+        and current.get("dhwScheduleEnabled") == 2
+        and type(current.get("dhwScheduleSafetyTemperature")) is int
+    )
 
 
 def dhw_schedule_read_key(day: str) -> str:
@@ -238,7 +253,15 @@ def validate_write(settings: Settings, current: Settings, properties: Settings |
             for name, code in DHW_COMFORT_CODES.items()
         ):
             return
-        raise WeheatError("Hot-water Intelligence comfort setting is unavailable or invalid")
+        # The manual schedule's standby temperature: the temperature alone, no comfort code.
+        if (
+            properties is None
+            and dhw_standby_available(current)
+            and type(level) is int
+            and DHW_STANDBY_MIN_TEMPERATURE <= level <= DHW_STANDBY_MAX_TEMPERATURE
+        ):
+            return
+        raise WeheatError("Hot-water comfort or standby temperature is unavailable or invalid")
     if set(settings) == {"DhwScheduleEnabled"}:
         mode = settings["DhwScheduleEnabled"]
         if dhw_intelligence_available(current) and type(mode) is int:
