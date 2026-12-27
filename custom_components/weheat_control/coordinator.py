@@ -54,6 +54,19 @@ def boost_timestamp(value: Json) -> int | None:
     return None
 
 
+# The server refused the submission itself: a definite outcome, unlike a timeout or 5xx.
+_REJECTED_HTTP_STATUSES = (400, 422)
+
+
+def submission_rejected(operation: dict[str, Json]) -> bool:
+    return (
+        operation.get("state") in ("submission_uncertain", "rejected")
+        and operation.get("request_id") is None
+        and operation.get("error_code") == "http_error"
+        and operation.get("http_status") in _REJECTED_HTTP_STATUSES
+    )
+
+
 class WeheatCoordinator(DataUpdateCoordinator[Settings]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: WeheatApi) -> None:
         super().__init__(hass, _LOGGER, name=DOMAIN, config_entry=entry, update_interval=timedelta(seconds=30))
@@ -75,6 +88,9 @@ class WeheatCoordinator(DataUpdateCoordinator[Settings]):
                 self.operation["terminal"] = self.operation.get("recovery") == "expired_boost_acknowledged"
             elif self.operation.get("state") == "cancelled_before_submission":
                 self.operation["terminal"] = True
+            elif submission_rejected(self.operation):
+                # Also releases rejections that older versions recorded as uncertain.
+                self.operation.update(state="rejected", terminal=True)
             elif type(status) is not int or not 2 <= status <= 11:
                 self.operation["terminal"] = False
 
@@ -260,6 +276,13 @@ class WeheatCoordinator(DataUpdateCoordinator[Settings]):
                         code = error.code
                         http_status = error.http_status
                     self.operation.update(state="submission_uncertain", error_code=code, http_status=http_status)
+                    if submission_rejected(self.operation):
+                        self.operation.update(state="rejected", terminal=True)
+                        _LOGGER.warning("Weheat rejected the settings request (http_status=%s)", http_status)
+                        await self._save_operation()
+                        raise HomeAssistantError(
+                            f"Weheat rejected this settings request (HTTP {http_status}); it was not applied."
+                        ) from None
                     _LOGGER.warning(
                         "Settings submission outcome uncertain (error_code=%s, http_status=%s); "
                         "further writes blocked, no retry performed",

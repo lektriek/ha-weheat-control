@@ -279,6 +279,9 @@ there when a later command is submitted; the status is
 `expired_outcome_unknown`. An empty listing cannot establish whether the original
 request was ever accepted. Do not use this as a general reset mechanism.
 
+`rejected` means Weheat refused the submission itself (HTTP 400 or 422). It was
+not applied and does not block further commands.
+
 `submission_uncertain` means a submission was attempted but its outcome could
 not be established, not that the sensor is missing data. Older unresolved
 `unknown` records are displayed this way too, without releasing the write block.

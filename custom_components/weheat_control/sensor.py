@@ -143,6 +143,7 @@ class RequestSensor(WeheatEntity, SensorEntity):
         "idle",
         "submitting",
         "submission_uncertain",
+        "rejected",
         "expired_outcome_unknown",
         "pending",
         "executing",

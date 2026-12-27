@@ -99,7 +99,9 @@ schedule mode the app shows it as *Standby-temperatuur*; the **Hot-water
 standby temperature** number writes `DhwScheduleSafetyTemperature` alone,
 without properties, only while mode 2 is read back, and verifies the readback.
 A write of that key alone was accepted and read back in Intelligence mode (see
-below); acceptance in manual mode is inferred from that. The write range
+below); acceptance in manual mode is not established: a live write of only
+`DhwScheduleSafetyTemperature: 10` through that number was refused with HTTP 400
+(2026-12-27). Whether the value or the payload shape was refused is unknown. The write range
 10–60 °C is the range the app offers (confirmed by the installation owner). In
 Intelligence mode only the comfort select writes it, with the comfort code.
 

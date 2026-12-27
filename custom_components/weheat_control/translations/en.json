@@ -10,6 +10,7 @@
           "idle": "Idle",
           "submitting": "Submitting",
           "submission_uncertain": "Submission uncertain",
+          "rejected": "Rejected by Weheat",
           "expired_outcome_unknown": "Expired boost acknowledged; original outcome unknown",
           "pending": "Pending",
           "executing": "Executing",

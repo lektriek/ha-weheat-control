@@ -7,6 +7,12 @@ notes of its GitHub release, which HACS shows when offering the update.
 
 ## [Unreleased]
 
+### Fixed
+
+- A settings request that Weheat refuses with HTTP 400 or 422 is shown as
+  *Rejected by Weheat* and no longer blocks further commands. Refusals that
+  earlier versions recorded as *Submission uncertain* are released on restart.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
