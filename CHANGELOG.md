@@ -7,6 +7,8 @@ notes of its GitHub release, which HACS shows when offering the update.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-27
+
 ### Fixed
 
 - A settings request that Weheat refuses with HTTP 400 or 422 is shown as
@@ -61,7 +63,8 @@ notes of its GitHub release, which HACS shows when offering the update.
 First version, by Tim Feskens at
 [timfeskens/weheat-control](https://github.com/timfeskens/weheat-control).
 
-[Unreleased]: https://github.com/lektriek/ha-weheat-control/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/lektriek/ha-weheat-control/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/lektriek/ha-weheat-control/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/lektriek/ha-weheat-control/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/lektriek/ha-weheat-control/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/lektriek/ha-weheat-control/compare/v0.2.0...v0.2.1
